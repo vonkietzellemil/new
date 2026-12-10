@@ -4,7 +4,6 @@ import { EventEmitter } from "./EventEmitter.js";
 import { utils } from "../utils/utils.js";
 import { ConfigFactory } from "../data/ConfigFactory.js";
 
-import { GestureManager } from "../managers/gestureManager.js";
 import { UIManager } from "../managers/UIManager.js";
 import { ScreenStack } from "../ui/ScreenStack.js";
 
