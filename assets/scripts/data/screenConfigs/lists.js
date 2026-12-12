@@ -3,10 +3,10 @@ import { StorageAPI } from "../../services/storage.js";
 export const lists = {
   root: {
     template: "list",
-    getParams() {
+    async getParams() {
       return {
         title: "Lists",
-        items: StorageAPI.getItemsByParentId("root"),
+        items: await StorageAPI.lists.getActive(),
         labels: [
           { name: "All", isDefault: true },
           { name: "Personal" },

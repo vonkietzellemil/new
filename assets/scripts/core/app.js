@@ -6,6 +6,7 @@ import { ConfigFactory } from "../data/ConfigFactory.js";
 
 import { UIManager } from "../managers/UIManager.js";
 import { ScreenStack } from "../ui/ScreenStack.js";
+import { StorageAPI } from "../services/storage.js";
 
 export class App {
   constructor(){
@@ -19,7 +20,7 @@ export class App {
 
     this.initApp();
   }
-  initApp(){
+  async initApp(){
 
     this.uiManager.stacks.set("main", new ScreenStack("#pagesContainer", "main"));
     this.mainScreenStack = this.uiManager.stacks.get("main");
@@ -44,42 +45,19 @@ export class App {
       }
     }));
 
+    const list = await StorageAPI.lists.get("list-groceries");
+    document.dispatchEvent(new CustomEvent('navigate', {
+      bubbles: true,
+      detail: {
+        action: 'push',
+
+        context: {list},
+        configPath: "list.root",
+        type: 'screen',
+        screenStackId: "main",
+        animation: true
+      }
+    }));
     this.events.emit(EVENTS.APP_LOADED)
   }
 }
-
-
-export const VIEWS = {
-  root: {
-    parent: {
-     view: "root",
-     id: null,
-    },
-    
-    screenConfig: "lists.root",
-  },
-
-  archive: {
-    screenConfig: "lists.archive",
-  },
-  deleted: {
-    page: {
-      type: "lists",
-      getParams() {
-        return {
-          title: "Trash",
-        };
-      },
-    },
-  },
-
-
-  singleList: {
-    page: "list",
-
-    parent: {
-     view: "root",
-     id: null,
-    },
-  },
-};

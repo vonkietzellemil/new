@@ -32,9 +32,9 @@ export class UIManager {
       const { action, configPath, context, type, screenStackId, animation=true } = event.detail;
 
       let config;
-      if (type === "screen"){
+      if (type === "screen" && configPath){
         config = ConfigFactory.getScreenConfig(configPath);
-      } else if (type === "sheet"){
+      } else if (type === "sheet" && configPath){
         config = ConfigFactory.getSheetConfig(configPath);
       }
 
@@ -75,7 +75,7 @@ export class UIManager {
           });
           break;
         case 'pop':
-          stack.pop();
+          stack.pop({animation});
           break;
         case 'replace':
           // Useful for Login -> Dashboard (deletes the previous Screen from the stack)

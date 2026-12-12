@@ -22,12 +22,12 @@ export class ScreenStack {
   get prev() { return this.stack[this.stack.length - 2] || null; }
   get length() { return this.stack.length; }
 
-  addPage({
+  async addPage({
     config,
     context,
     animation=true
   }) {
-    return this.createPage({ pageTemplate: config.template, params: config.getParams(context), context, animation });
+    return this.createPage({ pageTemplate: config.template, params: await config.getParams(context), context, animation });
   }
 
   createPage({ pageTemplate, params, context, animation=true }) {

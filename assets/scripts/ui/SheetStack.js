@@ -16,7 +16,7 @@ export class SheetStack {
   get prev() { return this.stack[this.stack.length - 2]; }
   get length() { return this.stack.length; }
 
-  addSheet({
+  async addSheet({
     config,
     context,
     animation=false
@@ -24,7 +24,7 @@ export class SheetStack {
     return this.createSheet({
       type: config.type,
       sheetTemplate: config.template,
-      params: config.getParams(context),
+      params: await config.getParams(context),
       animation
     });
   }

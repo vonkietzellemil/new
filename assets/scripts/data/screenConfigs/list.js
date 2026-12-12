@@ -3,10 +3,13 @@ import { StorageAPI } from "../../services/storage.js";
 export const list = {
   root: {
     template: "list",
-    getParams(context) {
-      
+    async getParams(context) {
+      if (!context) {
+        console.warn("Context is missing for the list.root screen (context.list)");
+      }
+
       const list = context.list;
-      const items = StorageAPI.getItemsByParentId(list.id);
+      const items = await StorageAPI.entries.getByList(list.id);
 
       return {
         title: list.name,

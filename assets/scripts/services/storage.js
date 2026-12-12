@@ -5,6 +5,37 @@
 // - rows:  { id, listId, title, count, content }
 // =====================================================
 
+import Dexie from "https://unpkg.com/dexie/dist/modern/dexie.mjs";
+
+export const db = new Dexie('Stacked');
+
+// Declare tables, IDs and indexes
+db.version(1).stores({
+  lists: "++id, status, *labelIds",
+  entries: "++id, listId, status",
+  labels: "++id",
+  sections: "++id, listId",
+  ordering: "id",
+  images: "++id",
+
+  settings: "id",
+});
+
+try {
+  await db.open();
+  console.log("Database opened successfully!");
+} catch (error) {
+  console.error("Could not open database:", error);
+}
+
+// Testing Dexie
+// ============================================================
+import { lists, entries, images } from "../data/TestData.js"
+lists.forEach(l => db.lists.add(l));
+entries.forEach(e => db.entries.add(e));
+images.forEach(i => db.images.add(i));
+
+
 const KEYS = {
   LISTS: "stacked_lists",
   ROWS:  "stacked_rows",
@@ -12,16 +43,13 @@ const KEYS = {
   ORDER: "stacked_order",
   SETTINGS: "stacked_settings",
 };
-
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
 }
-
 function write(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
-
 function slugify(str) {
   return str
     .toLowerCase()
@@ -32,30 +60,110 @@ function slugify(str) {
 }
 
 export const StorageAPI = {
-  // ---------- LISTS ----------
-  getLists() {
-    return read(KEYS.LISTS, []);
-  },
+  // +++++++++ LISTS +++++++++
+  lists: {
+    // -------- Get --------
+    async get(id){
+      return await db.lists.get(id);
+    },
+    async getAll(filters = {}) {
+      let query = db.lists.toCollection();
+    
+      const normalFilters = {};
+      const multiEntryFilters = {};
+    
+      // Separate normal and array filters
+      Object.entries(filters).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          multiEntryFilters[key] = value;
+        } else {
+          normalFilters[key] = value;
+        }
+      });
+    
+      // Apply normal indexed filters
+      const keys = Object.keys(normalFilters);
+      const values = Object.values(normalFilters);
+    
+      if (keys.length) {
+        query = db.lists
+          .where(keys.length === 1 ? keys[0] : `[${keys.join("+")}]`)
+          .equals(keys.length === 1 ? values[0] : values);
+      }
 
-  getActiveLists() {
-    return StorageAPI.getLists()
-      .filter(list => !list.location || list.location === "active")
+      // Apply multi-entry filters
+      for (const [key, requestedValues] of Object.entries(multiEntryFilters)) {
+        if (requestedValues.length === 0) continue;
+    
+        query = query.filter(item =>
+          requestedValues.every(value => item[key]?.includes(value))
+        );
+      }
+    
+      return await query.toArray();
+    },
+    async getActive(){
+      return await db.lists.where("status").equals("active").toArray();
+    },
+    async getArchived(){
+      return await db.lists.where("status").equals("archived").toArray();
+    },
+    async getDeleted(){
+      return await db.lists.where("status").equals("deleted").toArray();
+    },
+    async getByLabel(id){
+      return await db.lists.where("labelIds").equals(id).toArray();
+    },
+    // -------- Set --------
+    async create(item){
+      return await db.lists.put(item);
+    },
+    async update(id, patch){
+      return await db.lists.update(id, {...patch});
+    },
+    async delete(id){
+      return await db.lists.delete(id);
+    },
   },
-
-  getArchivedLists() {
-    return StorageAPI.getLists()
-      .filter(list => list.location === "archived")
+  // +++++++++ ENTRIES +++++++++
+  entries: {
+    async get(id){
+      return await db.entries.get(id);
+    },
+    // Add custom filters
+    async getAll({}){
+      return await db.entries.toArray();
+    },
+    async getByList(id){
+      return await db.entries.where("listId").equals(id).toArray();
+    },
+    async getBySection(id){
+      return await db.entries.where("sectionId").equals(id).toArray();
+    },
+    async getDeleted(){
+      return await db.entries.where("status").equals("deleted").toArray();
+    },
+    // -------- Set --------
+    async create(item){
+      return await db.entries.put(item);
+    },
+    async update(id, patch){
+      return await db.entries.update(id, {...patch});
+    },
+    async delete(id){
+      return await db.entries.delete(id);
+    },
   },
-
-  getDeletedLists() {
-    return StorageAPI.getLists()
-      .filter(list => list.location?.startsWith("deletedAt"))
+  // +++++++++ IMAGES +++++++++
+  images: {
+    async get(id){
+      return await db.images.get(id);
+    },
   },
+};
 
-  getListById(id) {
-    return StorageAPI.getLists().find(l => l.id === id) ?? null;
-  },
 
+const old = {
   createList(props) {
     const lists = read(KEYS.LISTS, []);
 
@@ -81,7 +189,6 @@ export const StorageAPI = {
 
     return list;
   },
-
 
   deleteList(listId) {
     const list = StorageAPI.getListById(listId);
@@ -375,8 +482,7 @@ export const StorageAPI = {
     write(KEYS.CATEGORIES, categories.filter(c => c.id !== categoryId));
   },
 
-};
-
+}
 
 // --- DELETED API---
 
@@ -416,10 +522,6 @@ StorageAPI.tryToEmptyTrash = function () {
     }
   });
 }
-
-
-
-
 
 
 

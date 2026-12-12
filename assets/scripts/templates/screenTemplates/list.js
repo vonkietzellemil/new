@@ -1,10 +1,12 @@
-import { App, VIEWS } from "../../core/app.js";
 import { ButtonComponent } from "../../ui/components/ButtonComponent.js";
 
 import { renderCollection } from "../../ui/components/items.js"
 import { filterTemplate as filter } from "../sheetTemplates/filter.js";
 
 import { UIManager } from "../../managers/UIManager.js";
+
+// Testing
+import { labels, lists, sections, entries, ordering } from "../../data/TestData.js";
 
 export const listTemplate = {
   getInnerHTML({ title, labels}, context) {
@@ -157,14 +159,14 @@ export const listTemplate = {
   renderItems({ page, params}) {
 
     const container = page.querySelector(".items-container");
+    // const items = params.items;
+
     const items = params.items;
-  
   
     //  Add items to dom
     renderCollection({
       container,
       items,
-      config: VIEWS.root,
       emptyMessage: true,
 
       filterFormData: this.filterFormData

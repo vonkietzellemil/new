@@ -3,10 +3,10 @@ import { StorageAPI } from "../../services/storage.js";
 export const archive = {
   root: {
     template: "list",
-    getParams() {
+    async getParams() {
       return {
         title: "Archive",
-        items: StorageAPI.getItemsByParentId("archive"),
+        items: await StorageAPI.lists.getArchived(),
       }
     }
   },

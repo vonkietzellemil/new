@@ -1,0 +1,85 @@
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+}
+.list-item:hover {
+  background: rgba(255,255,255,.06);
+}
+.list-content .list-title {
+  font-weight: bold;
+}
+
+.list-content .list-meta {
+  color: var(--color-text-muted);
+}
+
+
+.list-item .list-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.favorite-btn,
+.more-btn {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 10px;
+
+  background: transparent;
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    transform .15s ease;
+}
+
+.favorite-btn:hover,
+.more-btn:hover {
+  background: rgba(255,255,255,.06);
+}
+
+.favorite-btn:active,
+.more-btn:active {
+  transform: scale(.95);
+}
+
+.favorite-btn svg,
+.more-btn svg {
+  width: 22px;
+  height: 22px;
+
+  fill: #8a8a8a;
+  transition: fill .2s ease;
+}
+
+
+.favorite-btn.active svg {
+  fill: #ff5a5f;
+}
+
+
+.more-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.list-item:hover .more-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .more-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

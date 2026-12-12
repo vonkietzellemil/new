@@ -1,6 +1,7 @@
 export const utils = {
   isAnyInputFocused,
-  getNested
+  getNested,
+  reactive
 };
 
 function isAnyInputFocused() { return ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName); }
@@ -16,4 +17,27 @@ function getNested(obj, path) {
       currentObj = undefined;
     }
   }, obj);
+}
+
+function reactive(target, onChange) {
+  if (typeof target !== 'object' || target === null) return target;
+
+  return new Proxy(target, {
+    get(obj, prop) {
+      const val = Reflect.get(obj, prop);
+      return (typeof val === 'object' && val !== null)
+        ? reactive(val, onChange)
+        : val;
+    },
+    set(obj, prop, val) {
+      obj[prop] = val;
+      onChange();
+      return true;
+    },
+    deleteProperty(obj, prop) {
+      delete obj[prop];
+      onChange();
+      return true;
+    }
+  });
 }

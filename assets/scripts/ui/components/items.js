@@ -3,15 +3,16 @@ let itemsSortable = null;
 
 import { App } from "../../core/app.js";
 import { StorageAPI } from "../../services/storage.js";
+import { utils } from "../../utils/utils.js";
 
-import { ListComponent } from "./ListComponent.js";
+// import { ListComponent } from "./ListComponent.js";
 
 const ENTITY_TYPES = {
   list: {
     tag: "list",
     name: "List",
     createItem: (props) => StorageAPI.createList(props),
-    createElement: ListComponent,
+    createElement: ListComponent2,
     updateItem: StorageAPI.updateList,
     getItemById: StorageAPI.getListById,
 
@@ -20,11 +21,11 @@ const ENTITY_TYPES = {
     addPlaceholder: "ToDo, Shopping, etc.",
   },
 
-  row: {
+  entry: {
     tag: "row",
     name: "Entry",
     createItem: (props) => StorageAPI.addRow(props),
-    createElement: createRowElem,
+    createElement: entryComponent,
     updateItem: StorageAPI.updateRow,
     getItemById: StorageAPI.getRowById,
 
@@ -51,40 +52,17 @@ const ENTITY_TYPES = {
 export function renderCollection({
   container,
   items,
-  config,
-  parentId,
   emptyMessage=true,
-  createNewSortable,
 
   filterFormData,
 }) {
-
-  if (itemsSortable) {
-    itemsSortable.forEach(s => s.destroy());
-    itemsSortable = null;
-  }
   container.innerHTML = "";
-  swipeEnabled = config.swipeEnabled;
+  console.log("rendering")
 
-  const currentView =
-    parentId ??
-    config.parent.id ??
-    config.parent.view;
-    
-  // const sortMode = updateSortUIAndGetSortMode(); // Have Sort Button work
+  items = utils.reactive(items, () => renderCollection({
+    container, items, emptyMessage, filterFormData
+  }));
 
-  // const sortedItems = sortItems(
-  //   items,
-  //   sortMode,
-  //   StorageAPI.getViewOrderByView(currentView),
-  //   config.customSorts || null
-  // );
-
-  // const searchResult = searchItems(sortedItems, document.querySelector("#searchbar").value);
-  const searchResult = [items, {}]
-  const searchData = searchResult[1]
-  items = searchResult[0]
-  
   if (items.length === 0 && emptyMessage) {
     // const empty = document.createElement("div");
     // empty.className = "empty-state";
@@ -92,144 +70,17 @@ export function renderCollection({
 
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.innerHTML = `<div>${config.emptyMessage || "No items found"}</div>`;
+    empty.innerHTML = `<div>${"No items found"}</div>`;
     container.appendChild(empty);
   }
 
-  // disableViewCreateMenu();
-  // config.enableViewCreateMenu ? config.enableViewCreateMenu() : null;
-  // disableViewHeader();
-  // config.enableViewHeader ? config.enableViewHeader() : null;
-
-  if (config.groups) {
-    
-    config.groups.forEach(group => {
-      const groupItems = items.filter(group.filter);
-
-      if (groupItems.length === 0) return;
-
-      const details = document.createElement("details");
-      details.className = "group";
-      details.open = false;
-
-      const summary = document.createElement("summary");
-      summary.className = "group-header";
-      summary.innerHTML = `
-        <span class="group-title">${group.name}</span>
-        <span class="group-count">${groupItems.length}</span>
-        ${ group.button && `<span class="group-btn">${group.button.icon}</span>` }
-      `;
-
-      if (group.button) {
-        summary.querySelector(".group-btn").addEventListener("click", () => {
-          group.button.onClick(groupItems);
-        });
-      }
-
-      const content = document.createElement("div");
-      content.className = "group-content";
-      const contentInner = document.createElement("div");
-      contentInner.className = "group-content-inner";
-      content.appendChild(contentInner);
-
-      groupItems.forEach(item => {
-        contentInner.appendChild(renderItem(item, config, container));
-      });
-
-      details.append(summary, content);
-      container.appendChild(details);
-    });
-
-
-
-  } else {
-    items.forEach(item => {
-      const el = renderItem(item, config, container, searchData[item.id]);
-      container.appendChild(el);
-    });
-  }
-
-  if (createNewSortable !== false) {
-    const categoryContainers = container.querySelectorAll(".category-item-container");
-    const nestedSortables = [
-      container,
-      ...categoryContainers
-    ];
-
-    // Loop hrough each nested sortable element
-    // itemsSortable = nestedSortables.map(el =>
-    //   new Sortable(el, {
-    //     fallbackOnBody: true,
-    //     animation: 150,
-    //     ghostClass: "drag-ghost",
-    //     handle: isTouchDevice() ? ".drag-handle" : ".row",
-    //     draggable: ".draggable",
-    //     group: "nested",
-
-    //     onMove(evt) {
-    //       document
-    //         .querySelectorAll(".drag-hover")
-    //         .forEach(el => el.classList.remove("drag-hover"));
-
-    //       if (evt.related.classList.contains("category-item-container")) {
-    //         evt.related.classList.add("drag-hover");
-    //       }
-    //     },
-
-    //     onEnd(evt) {
-    //       document
-    //         .querySelectorAll(".drag-hover")
-    //         .forEach(el => el.classList.remove("drag-hover"));
-
-
-    //       const movedItemData = StorageAPI.getItemById(evt.item.dataset.id);
-    //       const targetContainer = evt.to;
-
-    //       // Update the parentId of the moved item based on the target container
-    //       movedItemData.parentId = targetContainer.dataset.id || config.parent.id || config.parent.view;
-    //       StorageAPI.updateItem(movedItemData.id, movedItemData);
-
-
-    //       // Update order of items
-
-    //       function saveContainerOrder(container) {
-    //         const parentId =
-    //           container.dataset.id ||
-    //           config.parent.id ||
-    //           config.parent.view;
-
-    //         const ids = [...container.children]
-    //           .filter(el => el.dataset.id)
-    //           .map(el => el.dataset.id);
-
-    //         StorageAPI.setViewOrder(parentId, ids);
-    //       };
-
-    //       saveContainerOrder(evt.to);
-
-    //       if (evt.from !== evt.to) {
-    //         saveContainerOrder(evt.from);
-    //       }
-    //     }
-    //   })
-    // );
-  }
-
-  if (
-    // StorageAPI.getSortMode(currentView) !== "manual" ||
-    false || container.querySelector(".searchbar")?.value
-  ) {
-    itemsSortable?.forEach(sortable => sortable.destroy());
-    itemsSortable = null;
-    container.querySelectorAll(".row .drag-handle").forEach(el => el.classList.add("disabled"));
-  }
+  items.forEach(async item => {
+    container.appendChild(await renderItem(item));
+  });
 }
-function renderItem(item, config, container, searchData={}) {
-  const el = ENTITY_TYPES[item.type].createElement(
-    item,
-    searchData,
-    config
-  );
+
+async function renderItem(item) {
+  const el = await ENTITY_TYPES[item.type].createElement(item);
 
   el.dataset.type = item.type;
 
@@ -237,35 +88,25 @@ function renderItem(item, config, container, searchData={}) {
 }
 
 
+async function ListComponent2(item) {
+  const listData = item;
+  const el = document.createElement("div");
+  el.classList.add("list-item", "draggable");
+  el.dataset.id = listData.id;
 
-
-
-
-// Create entity elements
-function createListRowElem(item, { query, titleMatch, entrySnippet, rowCount }, config) {
-  const list = item;
-  const row = document.createElement("div");
-  row.classList.add("list-item", "draggable");
-  row.dataset.id = list.id;
-
-  row.innerHTML = `
+  el.innerHTML = `
     <div class="deleted-label" style="display: none;">
       ${StorageAPI.getTimeLeft(item.purgeAt)}
     </div>
 
-
-    <div class="drag-handle">
-      ⋮⋮
-    </div>
-
-    <button class="list-main" type="button">
+    <div class="list-main">
 
       <div class="list-content">
         <p class="list-title">${item.name}</p>
-        <p class="list-meta">${5} items • Last edited 2h ago</p>
+        <p class="list-meta">${5} entries • Last edited 2h ago</p>
       </div>
 
-    </button>
+    </div>
 
     <div class="list-actions">
 
@@ -287,32 +128,229 @@ function createListRowElem(item, { query, titleMatch, entrySnippet, rowCount }, 
 
   `;
 
-  if (list.parentId === "deleted" && list.purgeAt) {
-    row.classList.add("deleted");
+  if (listData.parentId === "deleted" && listData.purgeAt) {
+    el.classList.add("deleted");
   }
 
-  if (list.status?.favored) {
-    row.querySelector(".favorite-btn").classList.add("active");
+  if (listData.status?.favored) {
+    el.querySelector(".favorite-btn").classList.add("active");
   }
 
   // if (SelectionManager.isSelected(item.id)) {
+  //   el.classList.add("selected");
+  // }
+
+  // attachListEvents(el, listData);
+  // enableSelection(el, item, config, container);
+
+  el.addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent('navigate', {
+      bubbles: true,
+      detail: {
+        action: 'push',
+
+        configPath: "list.root",
+        type: 'screen',
+        screenStackId: "main",
+        context: {
+          list: listData
+        },
+        animation: true,
+      }
+    }));
+  });
+  return el;
+}
+
+
+
+// Create entity elements
+// function ListComponent(item) {
+//   const listData = item;
+//   const el = document.createElement("div");
+//   el.classList.add("list-item", "draggable");
+//   el.dataset.id = listData.id;
+
+//   el.innerHTML = `
+//     <div class="deleted-label" style="display: none;">
+//       ${StorageAPI.getTimeLeft(item.purgeAt)}
+//     </div>
+
+
+//     <div class="drag-handle">
+//       ⋮⋮
+//     </div>
+
+//     <button class="list-main" type="button">
+
+//       <div class="list-content">
+//         <p class="list-title">${item.name}</p>
+//         <p class="list-meta">${5} items • Last edited 2h ago</p>
+//       </div>
+
+//     </button>
+
+//     <div class="list-actions">
+
+//       <button class="favorite-btn" type="button">
+//         <svg viewBox="0 -960 960 960">
+//           <path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
+//         </svg>
+//       </button>
+
+//       <button class="more-btn" type="button">
+//         <svg viewBox="0 -960 960 960">
+//           <path d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/>
+//         </svg>
+//       </button>
+
+//     </div>
+
+//     <svg class="restore-icon" style="display: none;" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M440-320h80v-166l64 62 56-56-160-160-160 160 56 56 64-62v166ZM280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Z"/></svg>
+
+//   `;
+
+//   if (listData.parentId === "deleted" && listData.purgeAt) {
+//     el.classList.add("deleted");
+//   }
+
+//   if (listData.status?.favored) {
+//     el.querySelector(".favorite-btn").classList.add("active");
+//   }
+
+//   // if (SelectionManager.isSelected(item.id)) {
+//   //   el.classList.add("selected");
+//   // }
+
+//   // attachListEvents(el, listData);
+//   // enableSelection(el, item, config, container);
+
+//   return el;
+// }
+
+async function entryComponent(item/*, { query, titleMatch, contentMatch, rowCount }, config*/) {
+  const el = document.createElement("div");
+  el.classList.add("entry-item", "draggable");
+
+  const [root, param, sub] = ["temporary", "temporary", "temporary"];
+
+  const rowData = item;
+  const list = StorageAPI.lists.get(rowData.listId);
+
+  let count = rowData.count;
+
+  el.innerHTML = `
+
+    <div class="entry-top">
+    <div class="title-wrapper">
+      <p class="title">
+        ${rowData.name}
+        ${rowData.count ? ` <span class="meta count">&#183; ${rowData.count}</span>` : ""}
+      </p>
+    </div>  
+    
+
+      <div class="entry-actions">
+
+        <button class="more-btn" type="button">
+          <svg viewBox="0 -960 960 960">
+            <path d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/>
+          </svg>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="entry-bottom">
+      
+
+      <p class="meta last-edited">3 days ago</p>
+    </div>
+
+    
+  `;
+
+  if (rowData.favorite){
+    const favored = document.createElement("div");
+    favored.classList.add("favorite-btn", "active")
+    favored.innerHTML = `
+      <svg viewBox="0 -960 960 960">
+        <path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
+      </svg>
+    `;
+    el.querySelector(".entry-actions").prepend(favored);
+  }
+  // Note
+  if (rowData.note){
+    const meta = document.createElement("p");
+    meta.classList.add("meta", "entry-note")
+    meta.innerText = rowData.note.trim();
+    el.querySelector(".entry-top .title-wrapper").append(meta);
+  }
+  // Count
+  if (rowData.count && false){
+    const countEl = document.createElement("p");
+    countEl.classList.add("count")
+    countEl.innerText = rowData.count;
+    el.querySelector(".entry-bottom").prepend(countEl);
+  }
+  // Images
+  if (rowData.imageIds?.length){
+    // Create image previews
+    const container = document.createElement("div");
+    container.classList.add("imgs-preview-wrapper");
+    const images = await Promise.all(rowData.imageIds.map(async id => {
+      return StorageAPI.images.get(id);
+    }));
+
+    container.innerHTML = `
+      <div class="imgs-preview-container">
+        ${
+          images.slice(0, 3).map(img => {
+            return `<img class="img-preview" src="${img.file}">`;
+          }).join()
+        }
+      </div>
+      ${images.slice(3).length ? `<p class="meta imgs-more">+ ${images.slice(3).length} more</p>` : ""}
+    `;
+    
+    el.querySelector(".entry-bottom").prepend(container);
+  }
+  // CompleteBtn
+  if (false){
+    const completeBtn = document.createElement("button");
+    completeBtn.innerHTML = "complete";
+    el.append(completeBtn);
+  }
+  
+  // <div style="display: none;">Image previews + 4 more</div>
+
+  el.dataset.id = rowData.id;
+
+  if (rowData.parentId === "deleted" && rowData.purgeAt) {
+    el.classList.add("deleted");
+  }
+
+  if (rowData.status?.checked) el.classList.add("checked");
+  
+  // if (SelectionManager.isSelected(rowData.id)) {
   //   row.classList.add("selected");
   // }
 
-  attachListEvents(row, list, config);
+  // attachRowEvents(row, rowData, config);
   // enableSelection(row, item, config, container);
 
-  return row;
+  return el;
 }
 
-function createRowElem(item, { query, titleMatch, contentMatch, rowCount }, config) {
+async function createRowElem(item/*, { query, titleMatch, contentMatch, rowCount }, config*/) {
   const row = document.createElement("div");
   row.classList.add("row", "draggable");
 
   const [root, param, sub] = ["temporary", "temporary", "temporary"];
 
   const rowData = item;
-  const list = StorageAPI.getListById(rowData.listId);
+  const list = StorageAPI.lists.get(rowData.listId);
 
   let count = rowData.count;
 
@@ -323,17 +361,17 @@ function createRowElem(item, { query, titleMatch, contentMatch, rowCount }, conf
     </div>
     
     <div class="title-container">
-      <div class="drag-handle" ${query && "style='display: none;'"}>⋮⋮</div>
+      <div class="drag-handle" ${/*query &&*/ "style='display: none;'"}>⋮⋮</div>
       <div class="delete-icon-container">
         <svg class="delete-icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm80-160h80v-360h-80v360Zm160 0h80v-360h-80v360Z"/></svg>
       </div>
       <div class="edit-icon-container">
         <svg class="edit-icon" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M120-120v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm584-528 56-56-56-56-56 56 56 56Z"/></svg>
       </div>
-      <p class="row-position" ${list?.options.enableNumbering ? "style='display: none;'" : "style='display: none;'"}>${"position"}.</p>
+      <p class="row-position" ${list?.options?.enableNumbering ? "style='display: none;'" : "style='display: none;'"}>${"position"}.</p>
       <div class="title-wrapper">
         <p class="title">${rowData.name || highlightSmart(rowData.name, searchbar.value)}</p>
-        <p class="subtitle" ${!rowData.content && "style='display: none;'"}>${contentMatch ? highlightSmart(rowData.content, searchbar.value).trim() : rowData.content}</p>
+        <p class="subtitle" ${!rowData.content && "style='display: none;'"}>${ false /*contentMatch"*/ ? highlightSmart(rowData.content, searchbar.value).trim() : rowData.content}</p>
       </div>
     </div>
 
@@ -373,7 +411,7 @@ function createRowElem(item, { query, titleMatch, contentMatch, rowCount }, conf
   return row;
 }
 
-function createCategoryElem(item, { query, }, config) {
+async function createCategoryElem(item, { query, }, config) {
   const row = document.createElement("div");
   row.classList.add("category", "draggable");
 
@@ -569,10 +607,18 @@ function attachListEvents(row, list, config) {
     //   return;
     // }
 
-    App.pages.newPage({
-      config: App.pages.configs.list.root,
-      context: { list }
-    });
+    // document.dispatchEvent(new CustomEvent('navigate', {
+    //   bubbles: true,
+    //   detail: {
+    //     action: 'push',
+    //     type: 'screen',
+    //     screenStackId: "main",
+    //     configPath: "list.root",
+    //     context: {
+    //       list
+    //     },
+    //   }
+    // }));
   });
 
   // --- Edit ---

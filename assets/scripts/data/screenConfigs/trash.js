@@ -3,10 +3,10 @@ import { StorageAPI } from "../../services/storage.js";
 export const trash = {
   root: {
     template: "list",
-    getParams() {
+    async getParams() {
       return {
         title: "Trash",
-        items: StorageAPI.getItemsByParentId("deleted"),
+        items: await StorageAPI.lists.getDeleted(),
       }
     }
   },

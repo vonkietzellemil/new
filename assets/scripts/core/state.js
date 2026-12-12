@@ -1,3 +1,3 @@
 export const states = {
-  sidebarIsOpen: false,
+  isSidebarOpen: false,
 };
