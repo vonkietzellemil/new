@@ -14,6 +14,7 @@ export const list = {
       return {
         title: list.name,
         items,
+        allowCreate: ["entry", "section"],
       }
     }
   },

@@ -5,20 +5,19 @@ import { TemplateFactory } from "../templates/TemplateFactory.js";
 // Handles sheets
 // ===============================
 export class SheetStack {
-  constructor(events, utils) {
-    this.events = events;
+  constructor(id) {
     // this.templates = sheetTemplates;
     // this.configs = sheetConfigs;
+    this.id = id;
     this.stack = [];
-    this.utils = utils;
   }
   get top() { return this.stack[this.stack.length - 1]; }
   get prev() { return this.stack[this.stack.length - 2]; }
   get length() { return this.stack.length; }
 
-  async addSheet({
+  async add({
     config,
-    context,
+    context={},
     animation=false
   }) {
     return this.createSheet({

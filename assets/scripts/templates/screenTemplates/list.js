@@ -1,4 +1,5 @@
 import { ButtonComponent } from "../../ui/components/ButtonComponent.js";
+import { ActionMenuComponent } from "../../ui/components/ActionMenu.js"
 
 import { renderCollection } from "../../ui/components/items.js"
 import { filterTemplate as filter } from "../sheetTemplates/filter.js";
@@ -7,6 +8,9 @@ import { UIManager } from "../../managers/UIManager.js";
 
 // Testing
 import { labels, lists, sections, entries, ordering } from "../../data/TestData.js";
+import { SheetStack } from "../../ui/SheetStack.js";
+import { ScreenStack } from "../../ui/ScreenStack.js";
+import { utils } from "../../utils/utils.js";
 
 export const listTemplate = {
   getInnerHTML({ title, labels}, context) {
@@ -84,7 +88,7 @@ export const listTemplate = {
     const screenStackId = page.getAttribute("data-screenstack-id");
     const screenStackLength = UIManager.getCurrentScreenstack(screenStackId).length;
 
-    const openSidebar = screenStackLength === 1
+    const openSidebar = screenStackLength === 1;
     const icon = openSidebar
       ? // Sidebar icon
       '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm280-80h280v-560H480v560Z"/></svg>'
@@ -96,7 +100,7 @@ export const listTemplate = {
       classes: ["open-sidebar-button", "button", "icon-button"],
       navigate: {
         action: openSidebar ? "openSidebar" : "pop",
-        type: openSidebar ? "sidebar" : "screen"
+        type: openSidebar ? "sidebar" : "screen",
       }
     });
 
@@ -105,26 +109,18 @@ export const listTemplate = {
 
     const createBtn = ButtonComponent({
       innerHTML: "add",
-      classes: ["floating-action-button", "button", "icon-button", "liquid-glass"],
-      navigate: {
-        action: "push",
-        target: "list.create",
-        type: "sheet"
-      }
+      classes: ["floating-action-button", "button", "icon-button", "liquid-glass"]
     });
+
+    const createActions = []
+    ActionMenuComponent({ btn: createBtn, createActions});
+
     page.append(createBtn);
 
-    // const createSideBarBtn = ButtonComponent({
-    //   innerHTML: icon,
-    //   classes: ["open-sidebar-button", "button", "icon-button"],
-    //   navigate: {
-    //     action: "push",
-    //     type: "screen",
-    //     target: "lists.root",
-    //   }
-    // });
 
-    // createBtn.append(createSideBarBtn);
+
+
+    
 
     const filterForm = page.querySelector(".hidden-filter-form");
   

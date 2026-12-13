@@ -14,7 +14,7 @@ export class UIManager {
 
     this.events = events;
     this.stacks = new Map();
-    this.sheetStack = new SheetStack();
+    this.sheetStack = new SheetStack("main");
 
     // Elements
     this.sidebarEl = document.getElementById("sidebar");
@@ -29,32 +29,24 @@ export class UIManager {
     // ========================
     document.addEventListener('navigate', (event) => {
       // console.log("Navigate event received by UI Manager");
-      const { action, configPath, context, type, screenStackId, animation=true } = event.detail;
-
-      let config;
-      if (type === "screen" && configPath){
-        config = ConfigFactory.getScreenConfig(configPath);
-      } else if (type === "sheet" && configPath){
-        config = ConfigFactory.getSheetConfig(configPath);
-      }
-
+      const { action, configPath, context, type, stackId, animation=true } = event.detail;
       if (type === 'modal') {
         this.modalStack.push(config); 
         return;
       }
-      if (type === 'sheet') {
-        this.sheetStack.addSheet({
-          config
-        });
-        return;
+
+      let config;
+      let stack;
+      if (type === "screen"){
+        if (configPath) config = ConfigFactory.getScreenConfig(configPath);
+        stack = this.stacks.get(stackId);
+      } else if (type === "sheet"){
+        if (configPath) config = ConfigFactory.getSheetConfig(configPath);
+        stack = this.sheetStack;
       }
 
-      const stack = this.stacks.get(screenStackId);
-      if (!stack &&
-          type === "screen" ||
-          type === "sheet"
-        ) {
-        console.warn(`Stack with ID ${screenStackId} not found.`);
+      if (!stack && type === "screen") {
+        console.warn(`Stack with ID ${stackId} not found.`);
         return;
       }
 
@@ -68,7 +60,7 @@ export class UIManager {
           break;
         // Screen/Sheets
         case 'push':
-          stack.addPage({
+          stack.add({
             config,
             context,
             animation

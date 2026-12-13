@@ -22,9 +22,9 @@ export class ScreenStack {
   get prev() { return this.stack[this.stack.length - 2] || null; }
   get length() { return this.stack.length; }
 
-  async addPage({
+  async add({
     config,
-    context,
+    context={},
     animation=true
   }) {
     return this.createPage({ pageTemplate: config.template, params: await config.getParams(context), context, animation });

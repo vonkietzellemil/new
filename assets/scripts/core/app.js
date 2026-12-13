@@ -40,7 +40,7 @@ export class App {
 
         configPath: "lists.root",
         type: 'screen',
-        screenStackId: "main",
+        stackId: "main",
         animation: false
       }
     }));
@@ -54,7 +54,7 @@ export class App {
         context: {list},
         configPath: "list.root",
         type: 'screen',
-        screenStackId: "main",
+        stackId: "main",
         animation: true
       }
     }));

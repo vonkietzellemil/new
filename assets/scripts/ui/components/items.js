@@ -57,7 +57,7 @@ export function renderCollection({
   filterFormData,
 }) {
   container.innerHTML = "";
-  console.log("rendering")
+  // console.log("rendering")
 
   items = utils.reactive(items, () => renderCollection({
     container, items, emptyMessage, filterFormData
@@ -151,7 +151,7 @@ async function ListComponent2(item) {
 
         configPath: "list.root",
         type: 'screen',
-        screenStackId: "main",
+        stackId: "main",
         context: {
           list: listData
         },
@@ -303,16 +303,28 @@ async function entryComponent(item/*, { query, titleMatch, contentMatch, rowCoun
       return StorageAPI.images.get(id);
     }));
 
-    container.innerHTML = `
-      <div class="imgs-preview-container">
-        ${
-          images.slice(0, 3).map(img => {
-            return `<img class="img-preview" src="${img.file}">`;
-          }).join()
-        }
-      </div>
-      ${images.slice(3).length ? `<p class="meta imgs-more">+ ${images.slice(3).length} more</p>` : ""}
-    `;
+    const imgsContainer = document.createElement("div");
+    imgsContainer.classList.add("imgs-preview-container");
+    container.append(imgsContainer);
+    // Render first 3 image previews
+    images.slice(0, 3).forEach(img => {
+      const imgEl = document.createElement("img");
+      imgEl.classList.add("img-preview")
+
+      const url = URL.createObjectURL(img.blob);
+      imgEl.onload = () => {
+        URL.revokeObjectURL(url);
+        imgsContainer.append(imgEl);
+      };
+      imgEl.src = url;
+    })
+    // + X more
+    if (images.length > 3) {
+      const moreText = document.createElement("p");
+      moreText.classList.add("meta", "imgs-more");
+      moreText.textContent = `+ ${images.length - 3} more`;
+      container.appendChild(moreText);
+    }
     
     el.querySelector(".entry-bottom").prepend(container);
   }
@@ -612,7 +624,7 @@ function attachListEvents(row, list, config) {
     //   detail: {
     //     action: 'push',
     //     type: 'screen',
-    //     screenStackId: "main",
+    //     stackId: "main",
     //     configPath: "list.root",
     //     context: {
     //       list

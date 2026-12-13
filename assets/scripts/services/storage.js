@@ -30,10 +30,44 @@ try {
 
 // Testing Dexie
 // ============================================================
-import { lists, entries, images } from "../data/TestData.js"
+import { lists, entries, images, labels } from "../data/TestData.js"
 lists.forEach(l => db.lists.add(l));
 entries.forEach(e => db.entries.add(e));
-images.forEach(i => db.images.add(i));
+labels.forEach(l => db.labels.add(l));
+async function seedDatabase() {
+  // Check if we already have images so we don't download them every time the app loads
+  const count = await db.images.count();
+  if (count > 0) {
+    // console.log("Database already seeded.");
+    return;
+  }
+
+  console.log("Seeding database... please wait.");
+
+  for (const item of images) {
+    try {
+      // 1. Fetch the image from the URL
+      const response = await fetch(item.file);
+      // 2. Convert the response into a Blob
+      const blob = await response.blob();
+      
+      // 3. Save to Dexie
+      await db.images.put({
+        id: item.id,
+        blob: blob
+      });
+      
+      console.log(`Saved: ${item.id}`);
+    } catch (err) {
+      console.error(`Failed to seed ${item.id}:`, err);
+    }
+  }
+
+  console.log("Seeding complete!");
+}
+
+// Call this function to populate your DB for testing
+seedDatabase();
 
 
 const KEYS = {
@@ -131,7 +165,7 @@ export const StorageAPI = {
       return await db.entries.get(id);
     },
     // Add custom filters
-    async getAll({}){
+    async getAll(filters={}){
       return await db.entries.toArray();
     },
     async getByList(id){
@@ -152,6 +186,26 @@ export const StorageAPI = {
     },
     async delete(id){
       return await db.entries.delete(id);
+    },
+  },
+  // +++++++++ LABELS +++++++++
+  labels: {
+    async get(id){
+      return await db.labels.get(id);
+    },
+    // Add custom filters
+    async getAll(filters={}){
+      return await db.labels.toArray();
+    },
+    // -------- Set --------
+    async create(item){
+      return await db.labels.put(item);
+    },
+    async update(id, patch){
+      return await db.labels.update(id, {...patch});
+    },
+    async delete(id){
+      return await db.labels.delete(id);
     },
   },
   // +++++++++ IMAGES +++++++++

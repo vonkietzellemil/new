@@ -7,11 +7,8 @@ export const lists = {
       return {
         title: "Lists",
         items: await StorageAPI.lists.getActive(),
-        labels: [
-          { name: "All", isDefault: true },
-          { name: "Personal" },
-          { name: "Work" },
-        ],
+        allowCreate: ["entry", "section"],
+        labels: await StorageAPI.labels.getAll(),
       }
     }
   },

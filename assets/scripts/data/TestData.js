@@ -137,7 +137,7 @@ export const entries = [
     listId: "list-groceries",
     sectionId: "section-dairy",
     name: "Milk",
-    note: "relativly long entry note as you can see dkfjkl djfkldjklsj fklfjklsgk HJfdkjfkfjdkj kdjiejfjx.mc fdkjkfh9ogte Hallo djfie",
+    note: "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
     imageIds: ["image-007"],
     favorite: true,
     count: 0,

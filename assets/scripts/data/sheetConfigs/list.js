@@ -4,9 +4,10 @@ export const list = {
   create: {
     template: "list.create",
     type: "bottom",
-    getParams() {
+    getParams({ allowCreate=[] }) {
       return {
         title: "Title",
+        allowCreate
       }
     }
   },

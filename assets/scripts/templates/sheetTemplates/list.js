@@ -6,71 +6,215 @@ export const listTemplate = {
 
       const list = params?.list;
 
-      return `
-        <div class="field">   
-      
-          <input
-            class="input"
-            placeholder="Name"
-          />
-    
-        </div>
-    
-    
-        <div class="field">
-    
-          <label>
-            Options
-          </label>
-    
-          <label class="switch">
-    
-            <input type="checkbox">
-    
-            <span></span>
-    
-          </label>
-    
-          <label class="switch">
-    
-            <input type="checkbox">
-    
-            <span></span>
-    
-          </label>
-    
-        </div>
-    
-    
-        <div class="field">
-    
-          <label>
-            Sort by
-          </label>
-    
-          <div class="radio-group">
-            <label class="radio">
-              <input type="radio" name="theme" value="light" ${"checked"}>
-              <span class="radio__control"></span>
-              <span>Manual</span>
-            </label>
-    
-            <label class="radio">
-              <input type="radio" name="theme" value="dark">
-              <span class="radio__control"></span>
-              <span>Alphabetic</span>
-            </label>
-    
-            <label class="radio">
-              <input type="radio" name="theme" value="system">
-              <span class="radio__control"></span>
-              <span>Newest first</span>
-            </label>
-          
+      const createList = `
+        <div class="create-list-form-wrapper" hidden>
+          <div class="field">
+              
+            <input
+              class="input"
+              placeholder="Name"
+            />
+
           </div>
-    
+
+
+          <div class="field">
+
+            <label>
+              Options
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+          </div>
+
+
+          <div class="field">
+
+            <label>
+              Sort by
+            </label>
+
+            <div class="radio-group">
+              <label class="radio">
+                <input type="radio" name="theme" value="light" ${"checked"}>
+                <span class="radio__control"></span>
+                <span>Manual</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="dark">
+                <span class="radio__control"></span>
+                <span>Alphabetic</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="system">
+                <span class="radio__control"></span>
+                <span>Newest first</span>
+              </label>
+            
+            </div>
+
+          </div>
         </div>
+        
       `;
+      const createEntry = `
+        <div class="create-entry-form-wrapper" hidden>
+          <div class="field">
+              
+            <input
+              class="input"
+              placeholder="Name"
+            />
+
+          </div>
+
+
+          <div class="field">
+
+            <label>
+              Options
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+          </div>
+
+
+          <div class="field">
+
+            <label>
+              Sort by
+            </label>
+
+            <div class="radio-group">
+              <label class="radio">
+                <input type="radio" name="theme" value="light" ${"checked"}>
+                <span class="radio__control"></span>
+                <span>Manual</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="dark">
+                <span class="radio__control"></span>
+                <span>Alphabetic</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="system">
+                <span class="radio__control"></span>
+                <span>Newest first</span>
+              </label>
+            
+            </div>
+
+          </div>
+        </div>
+        
+      `;
+      const createSection = `
+        <div class="create-section-form-wrapper" hidden>
+          <div class="field">
+              
+            <input
+              class="input"
+              placeholder="Name"
+            />
+
+          </div>
+
+
+          <div class="field">
+
+            <label>
+              Options
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+            <label class="switch">
+
+              <input type="checkbox">
+
+              <span></span>
+
+            </label>
+
+          </div>
+
+
+          <div class="field">
+
+            <label>
+              Sort by
+            </label>
+
+            <div class="radio-group">
+              <label class="radio">
+                <input type="radio" name="theme" value="light" ${"checked"}>
+                <span class="radio__control"></span>
+                <span>Manual</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="dark">
+                <span class="radio__control"></span>
+                <span>Alphabetic</span>
+              </label>
+
+              <label class="radio">
+                <input type="radio" name="theme" value="system">
+                <span class="radio__control"></span>
+                <span>Newest first</span>
+              </label>
+            
+            </div>
+
+          </div>
+        </div>
+        
+      `;
+      return createList
+    },
+    init({page, params}) {
+      params.allowCreate
+      create
     },
     renderControl(item) {
 
@@ -121,13 +265,7 @@ export const listTemplate = {
           return "";
       }
     },
-
-    init({page, params}) {
-
-
-    }
   },
-
   edit: {
     getInnerHTML(params) {
 

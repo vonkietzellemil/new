@@ -18,11 +18,12 @@ export function ButtonComponent({
       button.dispatchEvent(new CustomEvent('navigate', {
         bubbles: true,
         detail: {
-          action: navigate.action || 'push', // 'openSidebar', 'closeSidebar', 'push', 'pop', 'replace'
-
+          action: navigate.action || 'push', // 'openSidebar', 'closeSidebar', 'push', 'pop', 'replace',
+          
+          context: navigate.context,
           configPath: navigate.target,      // The configuration path (String)
           type: navigate.type || 'screen',  // 'screen', 'modal', 'sheet', 'sidebar'
-          screenStackId: currentStackId
+          stackId: currentStackId
         }
       }));
     }
